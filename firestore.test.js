@@ -10,7 +10,7 @@ let testEnv;
 const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
 const ALICE_UID = "alice_123";
 const BOB_UID = "bob_456";
-const ADMIN_EMAIL = "hamdnaveed70@gmail.com";
+const ADMIN_EMAIL = "hamdnaveed88@gmail.com";
 
 const [emulatorHost, emulatorPortStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
 const emulatorPort = parseInt(emulatorPortStr, 10);
@@ -203,23 +203,37 @@ test("Withdrawal security and admin-only status approval", async () => {
   );
 });
 
-test("Unverified email spoofing cannot bypass admin check", async () => {
+test("Unverified email spoofing and non-admin emails cannot bypass admin check", async () => {
   const spoofer = testEnv.authenticatedContext("spoof_1", {
     email: ADMIN_EMAIL,
     email_verified: false,
   }).firestore();
-  await assertFails(
-    spoofer.collection("admin_settings").doc("global").set({
-      minWithdrawalUsd: 1,
-      creatorRevenueSharePercent: 90,
-      coinUsdRate: 0.01,
-      minFollowersForLive: 0,
-      minViewsForMonetization: 0,
-      maintenanceMode: false,
-      streamingProvider: "Not configured",
-      updatedAt: new Date(Date.now() - 500),
-    })
-  );
+  const oldEmailUser = testEnv.authenticatedContext("old_admin_1", {
+    email: "hamdnaveed70@gmail.com",
+    email_verified: true,
+  }).firestore();
+  const settingsPayload = {
+    minWithdrawalUsd: 1,
+    creatorRevenueSharePercent: 90,
+    coinUsdRate: 0.0143,
+    minFollowersForLive: 0,
+    minViewsForMonetization: 0,
+    maintenanceMode: false,
+    streamingProvider: "Not configured",
+    updatedAt: new Date(Date.now() - 500),
+  };
+  await assertFails(spoofer.collection("admin_settings").doc("global").set(settingsPayload));
+  await assertFails(oldEmailUser.collection("admin_settings").doc("global").set(settingsPayload));
+
+  // Even a stale admins/{uid} doc must NOT grant admin rights to another account
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("admins").doc("old_admin_1").set({
+      email: "hamdnaveed70@gmail.com",
+      role: "super_admin",
+      createdAt: new Date(Date.now() - 1000),
+    });
+  });
+  await assertFails(oldEmailUser.collection("admin_settings").doc("global").set(settingsPayload));
 });
 
 test("LIVE session requires admin or liveEligible profile", async () => {

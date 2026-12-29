@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlin.math.max
 
-private const val ADMIN_BOOTSTRAPPED_EMAIL = "hamdnaveed70@gmail.com"
+private const val ADMIN_BOOTSTRAPPED_EMAIL = "hamdnaveed88@gmail.com"
 
 class StarTokRepository(private val db: FirebaseFirestore) {
 
@@ -109,12 +109,7 @@ class StarTokRepository(private val db: FirebaseFirestore) {
             val verifiedAdminByEmail = auth.currentUser?.let {
                 it.email.equals(ADMIN_BOOTSTRAPPED_EMAIL, ignoreCase = true) && it.isEmailVerified
             } == true
-            val adminDocExists = try {
-                db.collection("admins").document(uid).get().await().exists()
-            } catch (_: Exception) {
-                false
-            }
-            Result.success(verifiedAdminByEmail || adminDocExists)
+            Result.success(verifiedAdminByEmail)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
