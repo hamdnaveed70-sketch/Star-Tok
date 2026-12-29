@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly readable creator and user profile without private PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "handle": { "type": "string", "description": "Unique lowercase handle without @." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "bio": { "type": "string", "description": "Short creator biography." },
+        "photoUrl": { "type": "string", "description": "HTTPS avatar photo URL." },
+        "verified": { "type": "boolean", "description": "Admin-granted verified badge." },
+        "liveEligible": { "type": "boolean", "description": "Admin-granted eligibility to start LIVE broadcasts." },
+        "monetizationStatus": { "type": "string", "enum": ["ineligible", "pending", "approved", "suspended"] },
+        "suspended": { "type": "boolean", "description": "Admin-controlled suspension flag." },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "totalViews": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "handle", "displayName", "verified", "liveEligible", "monetizationStatus", "suspended", "followersCount", "followingCount", "totalViews", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account, PII, wallet balances, and payout details.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "coinBalance": { "type": "integer" },
+        "earningsPendingUsd": { "type": "number" },
+        "earningsAvailableUsd": { "type": "number" },
+        "totalEarningsUsd": { "type": "number" },
+        "accountRole": { "type": "string", "enum": ["user", "creator", "admin"] },
+        "monetizationStatus": { "type": "string", "enum": ["ineligible", "pending", "approved", "suspended"] },
+        "payoutMethod": { "type": "string", "enum": ["none", "paypal", "bank_transfer", "jazzcash", "easypaisa"] },
+        "payoutAccountLabel": { "type": "string" },
+        "payoutVerified": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "coinBalance", "earningsPendingUsd", "earningsAvailableUsd", "totalEarningsUsd", "accountRole", "monetizationStatus", "payoutVerified", "suspended", "createdAt", "updatedAt"]
+    },
+    "VideoPost": {
+      "title": "VideoPost",
+      "description": "Short vertical video metadata and counters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "creatorAvatar": { "type": "string" },
+        "creatorVerified": { "type": "boolean" },
+        "videoUri": { "type": "string" },
+        "thumbnailUri": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "status": { "type": "string", "enum": ["active", "removed", "processing"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "creatorName", "creatorHandle", "creatorVerified", "videoUri", "caption", "hashtags", "visibility", "status", "likesCount", "commentsCount", "sharesCount", "viewsCount", "createdAt", "updatedAt"]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Single like record per user per video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment or reply attached to a video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "authorName", "authorHandle", "authorVerified", "text", "createdAt", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Directional follow relationship between two users.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "followerName": { "type": "string" },
+        "followerHandle": { "type": "string" },
+        "targetName": { "type": "string" },
+        "targetHandle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetUserId", "followerName", "followerHandle", "targetName", "targetHandle", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Per-user activity and global admin announcements.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "gift", "withdrawal", "announcement", "moderation"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "targetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorId", "actorName", "type", "title", "body", "readFlag", "createdAt"]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "LIVE broadcast session metadata.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "hostHandle": { "type": "string" },
+        "hostAvatar": { "type": "string" },
+        "hostVerified": { "type": "boolean" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["live", "ended"] },
+        "viewerCount": { "type": "integer" },
+        "giftsCoinsTotal": { "type": "integer" },
+        "providerName": { "type": "string" },
+        "streamChannelId": { "type": "string" },
+        "playbackUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "hostHandle", "hostVerified", "title", "category", "status", "viewerCount", "giftsCoinsTotal", "providerName", "createdAt", "updatedAt"]
+    },
+    "LiveMessage": {
+      "title": "LiveMessage",
+      "description": "Chat, gift event, or moderation message in a LIVE room.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["chat", "gift", "mod"] },
+        "text": { "type": "string" },
+        "giftId": { "type": "string" },
+        "giftName": { "type": "string" },
+        "giftCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "userId", "senderName", "senderHandle", "messageType", "text", "createdAt"]
+    },
+    "VirtualGift": {
+      "title": "VirtualGift",
+      "description": "Admin-managed virtual gift catalog entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "coinPrice": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "accentHex": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "iconKey", "coinPrice", "active", "accentHex", "description", "createdAt", "updatedAt"]
+    },
+    "GiftTransaction": {
+      "title": "GiftTransaction",
+      "description": "Virtual gift ledger entry pending or verified by backend.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "giftId": { "type": "string" },
+        "giftName": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "totalCoins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "recipientId", "recipientName", "giftId", "giftName", "quantity", "totalCoins", "status", "createdAt"]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "Verified wallet and payout transaction ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["coin_purchase", "gift_sent", "gift_received", "withdrawal_request", "payout_settled", "adjustment"] },
+        "amountCoins": { "type": "integer" },
+        "amountUsd": { "type": "number" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "paid", "rejected"] },
+        "reference": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amountCoins", "amountUsd", "direction", "status", "reference", "note", "createdAt"]
+    },
+    "CreatorEarning": {
+      "title": "CreatorEarning",
+      "description": "Server-verified creator revenue share entries.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["live_gift", "video_bonus"] },
+        "sourceId": { "type": "string" },
+        "grossCoins": { "type": "integer" },
+        "sharePercent": { "type": "integer" },
+        "creatorUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "available", "paid_out"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "sourceType", "sourceId", "grossCoins", "sharePercent", "creatorUsd", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Creator withdrawal request tracked through payment-provider verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "amountUsd": { "type": "number" },
+        "method": { "type": "string", "enum": ["paypal", "bank_transfer", "jazzcash", "easypaisa"] },
+        "accountLabel": { "type": "string" },
+        "accountRef": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "processing", "paid", "rejected"] },
+        "paymentReference": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "creatorName", "creatorHandle", "amountUsd", "method", "accountLabel", "accountRef", "status", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User-submitted inappropriate content or user report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["video", "user", "live"] },
+        "targetId": { "type": "string" },
+        "targetOwnerId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "dismissed", "action_taken"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Platform-wide monetization, payout, and streaming settings controlled by admins.",
+      "type": "object",
+      "properties": {
+        "minWithdrawalUsd": { "type": "number" },
+        "creatorRevenueSharePercent": { "type": "integer" },
+        "coinUsdRate": { "type": "number" },
+        "minFollowersForLive": { "type": "integer" },
+        "minViewsForMonetization": { "type": "integer" },
+        "maintenanceMode": { "type": "boolean" },
+        "streamingProvider": { "type": "string" },
+        "announcementText": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minWithdrawalUsd", "creatorRevenueSharePercent", "coinUsdRate", "minFollowersForLive", "minViewsForMonetization", "maintenanceMode", "streamingProvider", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "moderator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profiles readable by authenticated users."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account, PII, and wallet balances."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoPost" },
+      "description": "Vertical short video feed items."
+    },
+    "/videos/{videoId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Per-user like records."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Video comments and threaded replies."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Follower-to-creator directional relationships."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Per-user activity notifications and admin announcements."
+    },
+    "/live_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveSession" },
+      "description": "Active and ended LIVE broadcast rooms."
+    },
+    "/live_sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveMessage" },
+      "description": "Real-time LIVE room chat, gift notifications, and moderation logs."
+    },
+    "/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/VirtualGift" },
+      "description": "Admin-managed virtual gift store catalog."
+    },
+    "/gift_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/GiftTransaction" },
+      "description": "Gift transfer requests awaiting or confirmed by server verification."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinancialTransaction" },
+      "description": "Wallet and payout transaction ledger."
+    },
+    "/creator_earnings/{earningId}": {
+      "schema": { "$ref": "#/entities/CreatorEarning" },
+      "description": "Server-verified creator revenue share ledger."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Creator withdrawal requests and payout statuses."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Content and user moderation reports."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Global platform configuration controlled by admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized admin UIDs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "StarTok",
+  "description": "Short-video social media platform with vertical feed, creator studio, LIVE rooms, virtual gifts, wallet, and admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
